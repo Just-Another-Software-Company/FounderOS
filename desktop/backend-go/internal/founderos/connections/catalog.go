@@ -101,6 +101,14 @@ var catalogue = []Entry{
 		Fields: []Field{{Name: "MANYCHAT_API_KEY", Label: "API key", Secret: true, Required: true}},
 		Check:  "GET https://api.manychat.com/fb/page/getInfo",
 		Loss:   "Funnel stops reading ManyChat subscribers."},
+	{Slug: "github", Name: "GitHub", Tagline: "Repos, issues and pull requests", Category: "Developer",
+		Kind: KindService, Scope: ScopeWorkspaceOrInstall, Popular: true, Bringup: BringupOptional,
+		Docs: "connections-github",
+		Fields: []Field{
+			{Name: "GITHUB_TOKEN", Label: "Personal access token", Secret: true, Required: true, Pattern: `^(ghp_|github_pat_)`},
+		},
+		Check: "GET https://api.github.com/user",
+		Loss:  "GitHub disconnects for you."},
 
 	// ---- OAuth (per user, over the 9 registered upstream providers) ----
 	{Slug: "gmail", Name: "Gmail", Tagline: "Send and read email", Category: "Communication",
@@ -169,7 +177,6 @@ var catalogue = []Entry{
 	cat("salesforce", "Salesforce", "Accounts and pipeline", "CRM & Sales", false),
 	cat("zendesk", "Zendesk", "Tickets and support", "CRM & Sales", false),
 	cat("intercom", "Intercom", "Chat and lifecycle", "CRM & Sales", false),
-	cat("github", "GitHub", "Repos, issues and pull requests", "Developer", true),
 	cat("jira", "Jira", "Boards and tickets", "Developer", false),
 	cat("vercel", "Vercel", "Deploys and logs", "Developer", false),
 	cat("sentry", "Sentry", "Errors and traces", "Developer", false),

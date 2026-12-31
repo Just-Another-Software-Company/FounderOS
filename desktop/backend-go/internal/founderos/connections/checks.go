@@ -78,6 +78,7 @@ var checks = map[string]checkFunc{
 	"gohighlevel":    checkGHL,
 	"stripe":         checkStripe,
 	"manychat":       checkManyChat,
+	"github":         checkGitHub,
 	"gmail":          oauthGET("https://gmail.googleapis.com", "/gmail/v1/users/me/profile", "Gmail", nil),
 	"googlecalendar": oauthGET("https://www.googleapis.com", "/calendar/v3/users/me/calendarList?maxResults=1", "Google Calendar", nil),
 	"microsoft":      oauthGET("https://graph.microsoft.com", "/v1.0/me", "Outlook", nil),
@@ -522,6 +523,27 @@ func checkStripe(ctx context.Context, in checkInput) CheckResult {
 		return badResponse(r, "Stripe answered without livemode.")
 	}
 	r.Meta = map[string]any{"livemode": *body.Livemode}
+	return r
+}
+
+// checkGitHub is GET /user with a personal access token. GitHub requires a
+// User-Agent header; the account login goes in meta.
+func checkGitHub(ctx context.Context, in checkInput) CheckResult {
+	var body struct {
+		Login string `json:"login"`
+	}
+	r, ok := getJSON(ctx, in, "GitHub", "https://api.github.com/user", map[string]string{
+		"Authorization": "Bearer " + in.creds["GITHUB_TOKEN"],
+		"User-Agent":    "FounderOS-Connections",
+		"Accept":        "application/vnd.github+json",
+	}, &body)
+	if !ok {
+		return r
+	}
+	if body.Login == "" {
+		return badResponse(r, "GitHub answered without a login.")
+	}
+	r.Meta = map[string]any{"login": body.Login}
 	return r
 }
 

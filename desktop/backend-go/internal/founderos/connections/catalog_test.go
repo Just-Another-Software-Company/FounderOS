@@ -32,11 +32,11 @@ func TestCatalogueCounts(t *testing.T) {
 			t.Errorf("%s: no name or tagline", e.Slug)
 		}
 	}
-	if len(all) != 69 || kinds[connections.KindOAuth] != 13 || kinds[connections.KindService] != 11 || kinds[connections.KindCatalogue] != 45 {
-		t.Fatalf("catalogue %d entries, kinds %v; want 69 = 13 oauth + 11 service + 45 catalogue", len(all), kinds)
+	if len(all) != 69 || kinds[connections.KindOAuth] != 13 || kinds[connections.KindService] != 12 || kinds[connections.KindCatalogue] != 44 {
+		t.Fatalf("catalogue %d entries, kinds %v; want 69 = 13 oauth + 12 service + 44 catalogue", len(all), kinds)
 	}
-	if got := len(connections.Connectable()); got != 24 {
-		t.Fatalf("connectable %d, want 24", got)
+	if got := len(connections.Connectable()); got != 25 {
+		t.Fatalf("connectable %d, want 25", got)
 	}
 	// X02: no MIOSA or BusinessOS text reaches the UI.
 	bad := regexp.MustCompile(`(?i)miosa|businessos`)
