@@ -89,6 +89,9 @@ umask 022
 cat >"$OVERRIDE" <<EOF
 services:
   api:
+    networks:
+      edge:
+        ipv4_address: 172.30.80.3
     env_file:
       - path: $ENV_FILE
         required: true
@@ -155,7 +158,7 @@ done
 [ "$limited" -gt 0 ] && pass spoofed_xff_ignored || bad spoofed_xff_ignored "30 sign-ins with spoofed X-Forwarded-For never hit the limit"
 sleep 2
 
-ws=$("${C[@]}" -b "$jar" -o /dev/null -w '%{http_code}' -H 'Origin: https://evil.example' -H 'Connection: Upgrade' -H 'Upgrade: websocket' \
+ws=$(curl -sS --cacert "$work/ca.crt" --max-time 20 -b "$jar" -o /dev/null -w '%{http_code}' -H 'Origin: https://evil.example' -H 'Connection: Upgrade' -H 'Upgrade: websocket' \
     -H 'Sec-WebSocket-Version: 13' -H "Sec-WebSocket-Key: $(openssl rand -base64 16)" "$ORIGIN/api/v1/fos/compute/computers/6a0f7c2e-1b7d-4d8e-9a51-3c2f0e8b9d41/exec/stream")
 [ "$ws" = 403 ] && pass exec_stream_foreign_origin_refused || bad exec_stream_foreign_origin_refused "answered $ws"
 
@@ -176,7 +179,7 @@ anon=$("${COMPOSE[@]}" exec -T oe sh -c 'wget -S -qO /dev/null http://127.0.0.1:
 # ---- A dump on Postgres 16 ------------------------------------------------------
 # The full round trip (age, the bucket, restore.sh) is TestOneBoxBackupRestore
 # and HOSTING.md's restore test; here, that pg_dump of the 16 database works.
-if "${COMPOSE[@]}" exec -T -u postgres postgres pg_dump -Fc -d founderos | head -c 5 | grep -q PGDMP; then pass pg_dump_on_16; else bad pg_dump_on_16 "pg_dump failed"; fi
+if "${COMPOSE[@]}" exec -T -u postgres postgres pg_dump -Fc -d founderos >"$work/pg16.dump" && head -c 5 "$work/pg16.dump" | grep -q PGDMP; then pass pg_dump_on_16; else bad pg_dump_on_16 "pg_dump failed"; fi
 
 # ---- Log scan -----------------------------------------------------------------
 logs=$("${COMPOSE[@]}" logs --no-color api proxy 2>&1)
