@@ -25,6 +25,8 @@
 	https_port {$FOS_HTTPS_PORT:443}
 	# Never touch the host's trust store (tls internal would try to).
 	skip_install_trust
+	# loopback proofs: curl to an IP literal sends no SNI; use the site name.
+	default_sni {$FOS_DOMAIN}
 	# The runtime log (errors such as an upstream that went away) also
 	# records request headers: Caddy redacts Cookie and Authorization, and
 	# this drops FounderOS's own token headers and the media capability too.
