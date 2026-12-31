@@ -1101,6 +1101,27 @@ ON CONFLICT (id) DO UPDATE SET
     status = EXCLUDED.status,
     updated_at = NOW();
 
+-- The connections catalogue's OAuth providers (M10). Same baseline rule:
+-- user_integrations.provider_id is a foreign key to this table, so a missing
+-- row turns the first OAuth save into a foreign-key violation.
+INSERT INTO integration_providers (id, name, description, category, status)
+VALUES
+    ('google',    'Google',    'Google Workspace', 'productivity',  'available'),
+    ('microsoft', 'Microsoft', 'Microsoft 365',    'productivity',  'available'),
+    ('notion',    'Notion',    'Notion',           'productivity',  'available'),
+    ('slack',     'Slack',     'Slack',            'communication', 'available'),
+    ('linear',    'Linear',    'Linear',           'productivity',  'available'),
+    ('hubspot',   'HubSpot',   'HubSpot',          'crm',           'available'),
+    ('clickup',   'ClickUp',   'ClickUp',          'productivity',  'available'),
+    ('airtable',  'Airtable',  'Airtable',         'productivity',  'available'),
+    ('fathom',    'Fathom',    'Fathom',           'communication', 'available')
+ON CONFLICT (id) DO UPDATE SET
+    name = EXCLUDED.name,
+    description = EXCLUDED.description,
+    category = EXCLUDED.category,
+    status = EXCLUDED.status,
+    updated_at = NOW();
+
 -- User Integration Connections
 CREATE TABLE IF NOT EXISTS user_integrations (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
