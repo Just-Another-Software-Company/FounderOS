@@ -19,7 +19,11 @@ FROM node:22-alpine@sha256:1314fb30ec37592d5845e5a160d522c0e680972aa534549940b8d
 WORKDIR /src/web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
+COPY contracts/conformance/package.json contracts/conformance/package-lock.json /src/contracts/conformance/
+RUN cd /src/contracts/conformance && npm ci --no-audit --no-fund
 COPY web/ ./
+COPY contracts/ /src/contracts/
+COPY scripts/ /src/scripts/
 # No VITE_FOS_API_URL: the page the Go server sends carries
 # <meta name="fos-api" content="same-origin">, so its API is its own origin.
 RUN npm run build
