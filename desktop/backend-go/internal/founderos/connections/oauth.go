@@ -82,7 +82,14 @@ func (s *Service) RedirectTarget(slug, origin, returnTo string) (string, error) 
 		}
 		return base + donePath + s.doneToken(e.Slug), nil
 	}
-	u := "http://localhost:" + strconv.Itoa(s.d.Config.WebPort) + "/connections"
+	// A hosted web caller (the origin the browser sent) returns to its own
+	// /connections; the dev web app keeps the localhost target. Anything
+	// that is not an http(s) origin falls back to the dev target.
+	base := strings.TrimRight(origin, "/")
+	if parsed, perr := url.Parse(base); perr != nil || (parsed.Scheme != "http" && parsed.Scheme != "https") || parsed.Host == "" {
+		base = "http://localhost:" + strconv.Itoa(s.d.Config.WebPort)
+	}
+	u := base + "/connections"
 	if r := SafeReturn(returnTo); r != "" {
 		u += "?return=" + url.QueryEscape(r)
 	}
