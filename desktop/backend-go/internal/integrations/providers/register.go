@@ -23,9 +23,11 @@ func InitializeProviders(pool *pgxpool.Pool) {
 	// PRODUCTIVITY INTEGRATIONS
 	// ============================================================================
 
-	// Google Workspace - Only request basic scopes (calendar + gmail)
-	// Other APIs must be enabled in Google Cloud Console first
-	googleProvider := google.NewProvider(pool, []string{"calendar", "gmail"})
+	// Google Workspace - request calendar, gmail, drive, sheets and docs scopes.
+	// The Drive/Sheets/Docs APIs must be enabled in Google Cloud Console first.
+	// Connections created before this change carry the old scopes and need a
+	// re-consent (disconnect + connect) to pick up the new ones.
+	googleProvider := google.NewProvider(pool, []string{"calendar", "gmail", "drive", "sheets", "docs"})
 	integrations.Register(googleProvider)
 
 	// Microsoft 365 - Only request basic scopes (calendar + mail)

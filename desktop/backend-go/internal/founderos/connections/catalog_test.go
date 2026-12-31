@@ -32,11 +32,11 @@ func TestCatalogueCounts(t *testing.T) {
 			t.Errorf("%s: no name or tagline", e.Slug)
 		}
 	}
-	if len(all) != 69 || kinds[connections.KindOAuth] != 10 || kinds[connections.KindService] != 11 || kinds[connections.KindCatalogue] != 48 {
-		t.Fatalf("catalogue %d entries, kinds %v; want 69 = 10 oauth + 11 service + 48 catalogue", len(all), kinds)
+	if len(all) != 69 || kinds[connections.KindOAuth] != 13 || kinds[connections.KindService] != 11 || kinds[connections.KindCatalogue] != 45 {
+		t.Fatalf("catalogue %d entries, kinds %v; want 69 = 13 oauth + 11 service + 45 catalogue", len(all), kinds)
 	}
-	if got := len(connections.Connectable()); got != 21 {
-		t.Fatalf("connectable %d, want 21", got)
+	if got := len(connections.Connectable()); got != 24 {
+		t.Fatalf("connectable %d, want 24", got)
 	}
 	// X02: no MIOSA or BusinessOS text reaches the UI.
 	bad := regexp.MustCompile(`(?i)miosa|businessos`)
@@ -85,8 +85,8 @@ func TestEveryUpstreamProviderListed(t *testing.T) {
 			t.Errorf("catalogue lists provider %s, which upstream doesn't register", p)
 		}
 	}
-	if len(byProvider["google"]) != 2 {
-		t.Errorf("google backs %v, want gmail and googlecalendar", byProvider["google"])
+	if len(byProvider["google"]) != 5 {
+		t.Errorf("google backs %v, want gmail, googlecalendar, googledrive, googlesheets and googledocs", byProvider["google"])
 	}
 	if _, ok := connections.Resolve("instagram"); ok {
 		t.Error("instagram is listed but not registered upstream (Q1)")
@@ -104,6 +104,7 @@ func TestSlugsAndAliasesUnique(t *testing.T) {
 	want := map[string]string{
 		"anthropic": "llm", "openai_compat": "llm", "email": "gmail", "calendar": "googlecalendar", "payments": "stripe",
 		"ghl": "gohighlevel", "cintel": "contentlab", "oe": "optimalengine", "outlook": "microsoft",
+		"drive": "googledrive", "sheets": "googlesheets", "docs": "googledocs",
 	}
 	got := connections.Aliases()
 	if len(got) != len(want) {
