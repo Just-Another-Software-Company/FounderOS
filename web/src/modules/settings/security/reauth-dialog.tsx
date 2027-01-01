@@ -70,8 +70,8 @@ export function ReauthDialog() {
         <DialogHeader>
           <DialogTitle>Confirm it&apos;s you</DialogTitle>
           <DialogDescription>
-            {withCode ? 'Enter your password and a code from your authenticator app to do this.' : 'Enter your password to do this.'} You won&apos;t be asked again for 10
-            minutes.
+            {withCode ? 'Enter your FounderOS password and the code from your authenticator app to do this.' : 'Enter your FounderOS password to do this.'} You won&apos;t be
+            asked again for 10 minutes.
           </DialogDescription>
         </DialogHeader>
         <Form
@@ -82,12 +82,12 @@ export function ReauthDialog() {
         >
           <DialogBody className="flex flex-col gap-4">
             <Field name="reauth-password">
-              <FieldLabel>Password</FieldLabel>
+              <FieldLabel>FounderOS password</FieldLabel>
               <Input type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.currentTarget.value)} />
             </Field>
             {withCode ? (
               <div className="flex flex-col gap-2">
-                <span className="text-cap text-g-muted">Code</span>
+                <span className="text-cap text-g-muted">Authenticator code</span>
                 <InputOTP length={6} value={code} onValueChange={setCode} invalid={Boolean(error)} aria-label="Two-step code" />
               </div>
             ) : null}
