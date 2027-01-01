@@ -3,6 +3,7 @@ package google
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"time"
 
 	"github.com/rhl/businessos-backend/internal/integrations"
@@ -181,6 +182,29 @@ func (p *Provider) GetToken(ctx context.Context, userID string) (*integrations.T
 	}
 
 	token.ExpiresAt = expiry
+
+	// The access token is short-lived. If it has expired and a refresh token is
+	// on hand, refresh it now (and persist the rotated tokens) so callers — the
+	// connections health check validates with this token — get a valid one
+	// instead of a 401. A refresh failure is not fatal: the stored token is
+	// returned and the caller surfaces the error.
+	if token.RefreshToken != "" && !token.ExpiresAt.IsZero() && time.Now().After(token.ExpiresAt) {
+		if resp, rerr := p.RefreshToken(ctx, token.RefreshToken); rerr == nil {
+			token.AccessToken = resp.AccessToken
+			if resp.RefreshToken != "" {
+				token.RefreshToken = resp.RefreshToken
+			}
+			token.ExpiresAt = resp.ExpiresAt
+			if _, uerr := p.pool.Exec(ctx, `
+				UPDATE google_oauth_tokens
+				SET access_token = $1, refresh_token = $2, expiry = $3, updated_at = NOW()
+				WHERE user_id = $4
+			`, token.AccessToken, token.RefreshToken, token.ExpiresAt, userID); uerr != nil {
+				slog.Warn("google: failed to persist refreshed token", "user_id", userID, "err", uerr)
+			}
+		}
+	}
+
 	return &token, nil
 }
 
