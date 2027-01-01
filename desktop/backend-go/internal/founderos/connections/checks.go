@@ -81,13 +81,19 @@ var checks = map[string]checkFunc{
 	"github":         checkGitHub,
 	"gmail":          oauthGET("https://gmail.googleapis.com", "/gmail/v1/users/me/profile", "Gmail", nil),
 	"googlecalendar": oauthGET("https://www.googleapis.com", "/calendar/v3/users/me/calendarList?maxResults=1", "Google Calendar", nil),
-	"microsoft":      oauthGET("https://graph.microsoft.com", "/v1.0/me", "Outlook", nil),
-	"slack":          checkSlack,
-	"notion":         oauthGET("https://api.notion.com", "/v1/users/me", "Notion", map[string]string{"Notion-Version": "2022-06-28"}),
-	"linear":         checkLinear,
-	"hubspot":        oauthGET("https://api.hubapi.com", "/account-info/v3/details", "HubSpot", nil),
-	"clickup":        oauthGET("https://api.clickup.com", "/api/v2/user", "ClickUp", nil),
-	"airtable":       oauthGET("https://api.airtable.com", "/v0/meta/whoami", "Airtable", nil),
+	"googledrive":    oauthGET("https://www.googleapis.com", "/drive/v3/about?fields=storageQuota", "Google Drive", nil),
+	// Google Sheets and Google Docs have no lightweight list endpoint (the
+	// Sheets v4 / Docs v1 APIs only get/create by resource id), so their check
+	// verifies the file types are reachable through Drive, where they live.
+	"googlesheets": oauthGET("https://www.googleapis.com", "/drive/v3/files?q=mimeType%20%3D%20%27application/vnd.google-apps.spreadsheet%27&pageSize=1&fields=files(id)", "Google Sheets", nil),
+	"googledocs":   oauthGET("https://www.googleapis.com", "/drive/v3/files?q=mimeType%20%3D%20%27application/vnd.google-apps.document%27&pageSize=1&fields=files(id)", "Google Docs", nil),
+	"microsoft":    oauthGET("https://graph.microsoft.com", "/v1.0/me", "Outlook", nil),
+	"slack":        checkSlack,
+	"notion":       oauthGET("https://api.notion.com", "/v1/users/me", "Notion", map[string]string{"Notion-Version": "2022-06-28"}),
+	"linear":       checkLinear,
+	"hubspot":      oauthGET("https://api.hubapi.com", "/account-info/v3/details", "HubSpot", nil),
+	"clickup":      oauthGET("https://api.clickup.com", "/api/v2/user", "ClickUp", nil),
+	"airtable":     oauthGET("https://api.airtable.com", "/v0/meta/whoami", "Airtable", nil),
 }
 
 // noCheckDetail is the Key saved line for entries with no free check.
